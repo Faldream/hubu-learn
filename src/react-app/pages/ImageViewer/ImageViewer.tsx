@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import { useLocation, Link } from "react-router-dom";
 import "./ImageViewer.css";
 
@@ -9,15 +9,9 @@ function isImageFile(name: string): boolean {
   return IMAGE_EXTENSIONS.includes(ext);
 }
 
-// Vite glob 导入：构建时扫描 LearningMaterial 下所有图片，生成路径→URL 映射
-const imageUrlMap = import.meta.glob<string>(
-  "../../../LearningMaterial/**/*.{jpg,jpeg,png,gif,svg,webp,bmp}",
-  { query: "?url", import: "default" }
-);
-
-interface ImageResult {
-  url: string;
-  forPath: string;
+// 学习资料统一以 /LearningMaterial/ 前缀作为静态资源提供（见 vite.config.ts）
+function materialUrl(filePath: string): string {
+  return `/LearningMaterial/${filePath}`;
 }
 
 function ImageViewer() {
@@ -26,36 +20,9 @@ function ImageViewer() {
   const fileName = filePath.split("/").pop() || filePath;
   const isValid = filePath !== "" && isImageFile(fileName);
 
-  // null = 加载中 / 未找到，有值 = 加载成功
-  const [result, setResult] = useState<ImageResult | null>(null);
-  const loadIdRef = useRef(0);
-
-  useEffect(() => {
-    if (!isValid) return;
-
-    const loadId = ++loadIdRef.current;
-    const globKey = `../../../LearningMaterial/${filePath}`;
-    const loader = imageUrlMap[globKey];
-
-    const fulfill = (url: string | null) => {
-      if (loadIdRef.current === loadId) {
-        setResult(url ? { url, forPath: filePath } : null);
-      }
-    };
-
-    if (loader) {
-      loader()
-        .then((url) => fulfill(url))
-        .catch(() => fulfill(null));
-    } else {
-      // 用 microtask 包装，避免在 effect 中同步调用 setState
-      Promise.resolve().then(() => fulfill(null));
-    }
-  }, [filePath, isValid]);
-
-  const isCurrent = result !== null && result.forPath === filePath;
-  const imageUrl = isCurrent ? result.url : null;
-  const isLoading = isValid && !isCurrent;
+  // 记录加载失败的路径；切换图片时自然复位，无需 effect
+  const [failedPath, setFailedPath] = useState<string | null>(null);
+  const failed = failedPath === filePath;
 
   if (!isValid) {
     return (
@@ -69,6 +36,8 @@ function ImageViewer() {
     );
   }
 
+  const imageUrl = materialUrl(filePath);
+
   return (
     <div className="iv-container">
       <div className="iv-toolbar">
@@ -76,25 +45,25 @@ function ImageViewer() {
         <span className="iv-filename">{fileName}</span>
         <a
           className="iv-download-link"
-          href={imageUrl || "#"}
+          href={imageUrl}
           download={fileName}
         >
           ⬇ 下载原图
         </a>
       </div>
       <div className="iv-image-wrap">
-        {isLoading ? (
-          <div className="fb-loading">
-            <div className="fb-spinner" />
-            <span>加载中...</span>
-          </div>
-        ) : imageUrl ? (
-          <img className="iv-image" src={imageUrl} alt={fileName} />
-        ) : (
+        {failed ? (
           <div className="iv-error">
             <span className="iv-error-icon">🖼️</span>
             <p>无法加载图片</p>
           </div>
+        ) : (
+          <img
+            className="iv-image"
+            src={imageUrl}
+            alt={fileName}
+            onError={() => setFailedPath(filePath)}
+          />
         )}
       </div>
     </div>

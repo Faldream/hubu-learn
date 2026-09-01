@@ -174,7 +174,7 @@ function TreeNode({ item }: TreeNodeProps) {
           )}
           <a
             className="download-btn"
-            href={`/${item.path}`}
+            href={`/LearningMaterial/${item.path}`}
             download={item.name}
             title={`下载 ${item.name}`}
             onClick={(e) => e.stopPropagation()}
