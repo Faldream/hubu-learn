@@ -20,7 +20,6 @@ KijinSeija265  [Github试卷项目链接](https://github.com/KijinSeija265/HUBU-
 
 - 📁 **树形文件浏览** — 按课程分类展示复习资料与试卷，支持文件夹展开/折叠
 - ⬇️ **一键下载** — 点击文件旁的下载按钮即可下载 PDF 等资料
-- 🧭 **面包屑导航** — 清晰展示当前路径，支持快速跳转
 - 📱 **响应式布局** — 适配桌面端和移动端
 
 **技术栈：** React 19 + TypeScript + Vite + Cloudflare Workers
@@ -32,7 +31,6 @@ KijinSeija265  [Github试卷项目链接](https://github.com/KijinSeija265/HUBU-
 ### 前提条件
 
 - [Node.js](https://nodejs.org/) 18+
-- [Cloudflare 账号](https://dash.cloudflare.com/)（用于部署）
 
 ### 本地开发
 
